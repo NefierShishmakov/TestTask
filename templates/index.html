@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Интерактивный дашборд кластеризации NGFW</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
+    <style>
+        body { background-color: #f8f9fa; }
+        .card-cluster { border-left: 5px solid #0d6efd; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Мониторинг кластеров NGFW</h2>
+        <span class="badge bg-secondary fs-6">Всего объектов в анализе: {{ total_hosts }}</span>
+    </div>
+
+    <!-- Панель выбора алгоритма -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body bg-white rounded">
+            <form method="GET" action="/" class="row align-items-center g-3">
+                <div class="col-md-5">
+                    <label for="algo" class="form-label fw-bold">Выберите алгоритм кластеризации:</label>
+                    <select name="algo" id="algo" class="form-select form-select-lg" onchange="this.form.submit()">
+                        <option value="kmeans" {% if selected_algo == 'kmeans' %}selected{% endif %}>
+                            K-Means++ (с подбором k методом локтя)
+                        </option>
+                        <option value="agglomerative" {% if selected_algo == 'agglomerative' %}selected{% endif %}>
+                            Agglomerative Clustering (с подбором k по Silhouette Score)
+                        </option>
+                        <option value="hdbscan" {% if selected_algo == 'hdbscan' %}selected{% endif %}>
+                            HDBSCAN (Плотностная кластеризация)
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-7">
+                    <div class="alert alert-info mb-0 mt-md-4" role="alert">
+                        <strong>Параметры модели:</strong> {{ algo_info }}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- График Plotly -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            {{ graph_html | safe }}
+        </div>
+    </div>
+
+    <!-- Профили кластеров -->
+    <h4 class="mb-3 fw-bold">Профили кластеров и список хостов</h4>
+    <div class="row">
+        {% for item in summary %}
+        <div class="col-md-6">
+            <div class="card card-cluster shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="card-title text-primary fw-bold mb-0">Кластер {{ item.cluster_id }}</h5>
+                        <span class="badge bg-light text-dark border">Объектов: {{ item.hosts_count }}</span>
+                    </div>
+                    <p class="card-text mb-1"><strong>Устройства ({{ item.hosts_count }} шт.):</strong> {{ item.hosts }}</p>
+                    <p class="card-text"><strong>Состояние:</strong> 
+                        <span class="badge {% if item.status == 'Штатный режим' %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ item.status }}
+                        </span>
+                    </p>
+                    <hr class="my-2">
+                    <div class="row text-center">
+                        <div class="col"><strong>CPU Avg:</strong><br>{{ item.cpu_mean }}</div>
+                        <div class="col"><strong>CPU Std:</strong><br>{{ item.cpu_std }}</div>
+                        <div class="col"><strong>Sess Avg:</strong><br>{{ item.sess_pct_mean }}</div>
+                        <div class="col"><strong>Down Cnt:</strong><br>{{ item.interface_down_cnt }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+</body>
+</html>

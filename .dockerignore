@@ -1,0 +1,11 @@
+.venv
+notebooks/
+*.docx
+*.txt
+*.doc
+.python-version
+__pycache__
+*.pyc
+.git
+.gitignore
+.DS_Store
