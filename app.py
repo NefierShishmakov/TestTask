@@ -40,6 +40,11 @@ def find_optimal_k_elbow(features_scaled, max_k: int = 10) -> int:
 
     return k_range[np.argmax(distances)]
 
+# --- HEALTHCHECK ---
+@app.route("/health")
+def health():
+    # Возвращаем простой JSON и HTTP-статус 200 (OK)
+    return {"status": "ok"}, 200
 
 def find_optimal_k_agglomerative(features_scaled, max_k: int = 10) -> int:
     n_samples = len(features_scaled)
